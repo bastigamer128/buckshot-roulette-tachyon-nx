@@ -116,4 +116,4 @@ This project only exists thanks to the incredible work of the original creators:
 ## License & Maintainer
 
 - **Upstream Switch port (`buckshot-roulette-nx`):** Licensed under **GPL-3.0-or-later** ([LICENSE.md](LICENSE.md) · [LICENSES/](LICENSES/)).
-- **`--mod-dir` integration & Switch performance patches:** `basti128`
+- **`--mod-dir` integration & Switch performance patches:** `basti128` (built with assistance from Antigravity (AI))
