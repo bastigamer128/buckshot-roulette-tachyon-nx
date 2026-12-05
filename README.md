@@ -63,7 +63,10 @@ This project extends `tools/make_switch_pck.py` with a `--mod-dir` flag to merge
 
 ### Building the `.pck`
 
-**Easy way (Windows):**
+**Easiest way (Web Builder — no installation required):**
+Open the **[Web Builder](https://bastigamer128.github.io/buckshot-roulette-tachyon-nx/)** in your browser, select `Buckshot Roulette.exe` and your extracted `Buckshot Roulette_windows` mod folder, and download your Switch `.pck` (or full `.zip` if you also pick `buckshot_roulette.nro`). Everything runs locally in your browser; nothing is uploaded.
+
+**Offline script (Windows):**
 1. Double-click `build_mod_pack.bat` (or drag and drop your extracted `Buckshot Roulette_windows` mod folder onto it).
 2. It auto-detects your Steam `Buckshot Roulette.exe` (and `buckshot_roulette.nro` if placed in `out/` or next to the `.bat`) and outputs `out/buckshot_roulette.pck`.
 
@@ -93,6 +96,7 @@ python tools/make_switch_pck.py `
 buckshot-roulette-tachyon-nx/
 ├── assets/
 │   └── banner.jpg                  # Repository hero banner
+├── docs/                           # GitHub Pages web builder (index.html, app.js, manifest.json)
 ├── patch/
 │   ├── nx/                         # Switch port scripts (NxMenu, NxCompat, etc.)
 │   └── steam_stub/                 # Offline Steam stub & UDP networking for Switch

@@ -1,0 +1,67 @@
+{
+ "check": "res://scripts/MenuManager.gd",
+ "extra": {
+  "res://nx/SteamStub.gd": "files/nx__SteamStub.gd",
+  "res://nx/SteamNet.gd": "files/nx__SteamNet.gd",
+  "res://nx/NxCompat.gd": "files/nx__NxCompat.gd",
+  "res://nx/NxControls.gd": "files/nx__NxControls.gd",
+  "res://nx/NxCursor.gd": "files/nx__NxCursor.gd",
+  "res://nx/NxMenu.gd": "files/nx__NxMenu.gd",
+  "res://nx/NxPreload.gd": "files/nx__NxPreload.gd",
+  "res://nx/NxWarmup.gd": "files/nx__NxWarmup.gd",
+  "res://override.cfg": "files/override.cfg"
+ },
+ "edits": {
+  "res://multiplayer/scripts/MP_LobbyManager.gd": [
+   [
+    "Console_Copypaste(tr(\"MP_UI LOBBY ID MESSAGE COPIED\"))",
+    "Console_Copypaste(str(GlobalSteam.LOBBY_ID)) # Switch port: show the code (make_switch_pck.py)"
+   ]
+  ],
+  "res://scripts/PipelineManager.gd": [
+   [
+    "GlobalVariables.using_gl = !is_instance_valid(RenderingServer.get_rendering_device())",
+    "GlobalVariables.using_gl = false # Switch port: rendered like Forward+ (see make_switch_pck.py)"
+   ]
+  ],
+  "res://multiplayer/misc/vhs_shader.gdshader": [
+   [
+    "final.rgb = yiq2rgb(vec3(y, i, q)) - pow(s + e * 2.0, 3.0);",
+    "float k = s + e * 2.0; // Switch port: pow() of a negative number is NaN on the Switch (make_switch_pck.py)\n    // Switch port: 1.5x brighter, the green lobby text was hard to read (OLED especially)\n    final.rgb = (yiq2rgb(vec3(y, i, q)) - k * k * k) * 1.5;"
+   ]
+  ],
+  "res://multiplayer/misc/mp_shader_sky.gdshader": [
+   [
+    "\tfloat val_coord( int seed, int x_primed, int y_primed )\n\t{\n\t    int hash = hash( seed, x_primed, y_primed );\n\t    hash *= hash;\n\t    hash ^= hash << 19;\n\t    return float( hash ) * ( 1.0 / 2147483648.0 );\n\t}\n",
+    "\t// Switch port: float hash instead of the integer one (make_switch_pck.py), value in [-1, 1)\n\tfloat val_coord( int seed, float x_cell, float y_cell )\n\t{\n\t    vec3 p3 = fract( vec3( x_cell, y_cell, float( seed ) * 17.0 + 0.5 ) * vec3( 0.1031, 0.1030, 0.0973 ));\n\t    p3 += dot( p3, p3.yzx + 33.33 );\n\t    return fract(( p3.x + p3.y ) * p3.z ) * 2.0 - 1.0;\n\t}\n"
+   ],
+   [
+    "\t    int x1 = int( floor( x ));\n\t    int y1 = int( floor( y ));\n\n\t    float xs = x - float( x1 );\n\t    float ys = y - float( y1 );\n\n\t    x1 *= PRIME_X;\n\t    y1 *= PRIME_Y;\n\t    int x0 = x1 - PRIME_X;\n\t    int y0 = y1 - PRIME_Y;\n\t    int x2 = x1 + PRIME_X;\n\t    int y2 = y1 + PRIME_Y;\n\t    int x3 = x1 + ( PRIME_X << 1 );\n\t    int y3 = y1 + ( PRIME_Y << 1 );\n",
+    "\t    float x1 = floor( x );\n\t    float y1 = floor( y );\n\n\t    float xs = x - x1;\n\t    float ys = y - y1;\n\n\t    float x0 = x1 - 1.0;\n\t    float y0 = y1 - 1.0;\n\t    float x2 = x1 + 1.0;\n\t    float y2 = y1 + 1.0;\n\t    float x3 = x1 + 2.0;\n\t    float y3 = y1 + 2.0;\n"
+   ],
+   [
+    "pow( radius, 2 );",
+    "radius * radius;"
+   ],
+   [
+    "float h = pow( b, 2 ) - c;",
+    "float h = b * b - c;"
+   ]
+  ]
+ },
+ "edit_all": {
+  "prefixes": [
+   "res://scripts/",
+   "res://multiplayer/"
+  ],
+  "suffix": ".gd",
+  "pairs": [
+   [
+    "get_tree().change_scene_to_file(",
+    "NxMenu.nx_change_scene("
+   ]
+  ]
+ },
+ "icon": "res://misc/icon1.png",
+ "port_version": "1.1.0"
+}
