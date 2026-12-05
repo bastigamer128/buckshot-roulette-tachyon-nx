@@ -63,6 +63,12 @@ This project extends `tools/make_switch_pck.py` with a `--mod-dir` flag to merge
 
 ### Building the `.pck`
 
+**Easy way (Windows):**
+1. Double-click `build_mod_pack.bat` (or drag and drop your extracted `Buckshot Roulette_windows` mod folder onto it).
+2. It auto-detects your Steam `Buckshot Roulette.exe` (and `buckshot_roulette.nro` if placed in `out/` or next to the `.bat`) and outputs `out/buckshot_roulette.pck`.
+
+**Manual command (PowerShell / CLI):**
+
 ```powershell
 python tools/make_switch_pck.py `
   "C:\Program Files (x86)\Steam\steamapps\common\Buckshot Roulette\Buckshot Roulette_windows\Buckshot Roulette.exe" `
@@ -94,6 +100,7 @@ buckshot-roulette-tachyon-nx/
 │   ├── make_switch_pck.py          # Modified builder with --mod-dir & Switch perf patches
 │   ├── pcklib.py                   # Godot 4 PCK reader/writer
 │   └── nro_icon.py                 # NRO icon injector
+├── build_mod_pack.bat              # One-click Windows pack builder
 ├── LICENSES/                       # Third-party licenses (Godot, deko3d, libnx, uam)
 ├── LICENSE.md                      # GPL-3.0-or-later license
 └── README.md
