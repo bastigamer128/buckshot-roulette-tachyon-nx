@@ -119,7 +119,7 @@ buckshot-roulette-tachyon-nx/
 This project only exists thanks to the incredible work of the original creators:
 
 - **[HolyJoey](https://github.com/HolyJoey)** — For creating **[buckshot-roulette-nx](https://github.com/HolyJoey/buckshot-roulette-nx)** and its custom `deko3d` Godot 4.1.1 Switch renderer, making it possible to run *Buckshot Roulette* natively on the Nintendo Switch.
-- **[PetracoreProxy](https://www.nexusmods.com/buckshotroulette/mods/6)** — For creating **[Tachyon's Laboratory](https://www.nexusmods.com/buckshotroulette/mods/6)**, an amazingly detailed *Uma Musume* total-conversion mod with custom models, animations, props, and Japanese voice acting.
+- **[PetracoreProxy](https://www.youtube.com/@PetracoreProxyDev)** — For creating **[Tachyon's Laboratory](https://www.nexusmods.com/buckshotroulette/mods/6)**, an amazingly detailed *Uma Musume* total-conversion mod with custom models, animations, props, and Japanese voice acting.
 - **[Mike Klubnika](https://store.steampowered.com/app/2835570/Buckshot_Roulette/)** — For creating **Buckshot Roulette**.
 
 ---
