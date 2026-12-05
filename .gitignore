@@ -1,0 +1,16 @@
+# Never commit copyrighted game/mod binaries or builds
+*.pck
+*.exe
+*.nro
+*.zip
+*.7z
+
+# Build & runtime outputs
+out/
+dist/
+__pycache__/
+*.pyc
+godot_log.txt
+nx_settings.cfg
+cache/
+userdata/
