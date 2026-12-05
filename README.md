@@ -5,7 +5,7 @@
 <h1 align="center">Buckshot Roulette NX — Tachyon's Laboratory</h1>
 
 <p align="center">
-  <strong>Builder personalizado y parches de rendimiento para ejecutar el mod <em>Tachyon's Laboratory (Uma Musume)</em> en Nintendo Switch</strong>
+  <strong>Custom Switch PCK builder &amp; performance patches to run the <em>Tachyon's Laboratory (Uma Musume)</em> mod on Nintendo Switch</strong>
 </p>
 
 <p align="center">
@@ -19,104 +19,83 @@
 ---
 
 > [!IMPORTANT]
-> **Aviso legal / Derechos de autor:** Este repositorio **NO incluye archivos del juego original ni del mod** (`.exe`, `.pck`, modelos, texturas ni voces). Necesitas tu propia copia legítima de *Buckshot Roulette* en Steam y descargar *Tachyon's Laboratory* directamente desde Nexus Mods.
+> **Legal / Copyright Notice:** This repository **does NOT include any original game or mod files** (`.exe`, `.pck`, models, textures, or voice lines). You must own a legitimate Steam copy of *Buckshot Roulette* and download *Tachyon's Laboratory* directly from Nexus Mods.
 
 ---
 
-## ¿Qué aporta este repositorio?
+## What does this repository do?
 
-El port original **[HolyJoey/buckshot-roulette-nx](https://github.com/HolyJoey/buckshot-roulette-nx)** solo lee el `.pck` incrustado en `Buckshot Roulette.exe` e ignora los mods de carpeta suelta.  
-Este proyecto extiende `tools/make_switch_pck.py` con la bandera `--mod-dir` para fusionar **[Tachyon's Laboratory](https://www.nexusmods.com/buckshotroulette/mods/6)** dentro del `.pck` de Switch y corregir los cuellos de botella de CPU/GPU en consola.
+The upstream Switch port **[HolyJoey/buckshot-roulette-nx](https://github.com/HolyJoey/buckshot-roulette-nx)** only reads the `.pck` embedded inside `Buckshot Roulette.exe` and ignores loose-folder PC mods.  
+This project extends `tools/make_switch_pck.py` with a `--mod-dir` flag to merge **[Tachyon's Laboratory](https://www.nexusmods.com/buckshotroulette/mods/6)** into the Switch `.pck` and fix the CPU/GPU bottlenecks encountered on Switch hardware.
 
-### Rendimiento medido en Nintendo Switch
+### Measured Performance on Nintendo Switch
 
-| Configuración | Sin parches | Con este builder |
+| Configuration | Unpatched | With this builder |
 | :--- | :---: | :---: |
-| **Reloj Stock (sin OC)** | ~11 FPS | **~20 FPS estables** |
-| **Con Overclock** | ~16 FPS | **30 FPS estables** |
+| **Stock Clocks (no OC)** | ~11 FPS | **~20 FPS stable** |
+| **Overclocked** | ~16 FPS | **30 FPS stable** |
 
 ---
 
-## Optimizaciones aplicadas automáticamente
+## Automatic Switch Optimizations
 
-| Archivo parchado | Problema original en Switch | Solución aplicada |
+| Patched file | Root cause on Switch | Applied fix |
 | :--- | :--- | :--- |
-| `uma_springs.gd` | Solver `O(N²)` en GDScript puro consumía **~40–49 ms/frame** en CPU | Inicializa la pose en el primer frame y omite el recálculo por frame |
-| `env_patch.gd` / `env_ambient.gd` | **23 luces activas** a la vez en las 3 habitaciones y **6 con sombras** | Desactiva sombras extra en `TLabLights` y oculta luces fuera del área de la cámara |
-| `main_patch.gd` / `ending_dawn.gd` | Luces `OmniLight3D` / `DirectionalLight3D` adicionales con sombras | Desactiva `shadow_enabled` para evitar pasadas de cubemap por frame |
-| `uma_rig.gd` / `cafe_kick.gd` | `uma_outline.gdshader` (`next_pass`) duplicaba los vértices de los personajes | Omite la segunda pasada de contorno |
-| `grade.gd` | Reemplazaba `posterization` e impedía a `NxCompat.gd` fusionar filtros | Conserva la saturación y deja que `NxCompat.gd` fusione los `BackBufferCopy` |
-| `catalyst_swirl.gdshader` | `pow()` con posible base negativa producía `NaN` en la GPU (`uam`/`deko3d`) | Reemplaza `pow(x, 2.0)` por `x * x` |
-| `tachyon_lab/loader.gd` | Buscaba `tachyon_lab.pck` suelto junto al ejecutable | Carga los recursos directamente desde el `.pck` principal |
-| `menu_patch.gd` | — | Añade `mod switch port v1.1 basti128` junto a la versión en el menú |
+| `uma_springs.gd` | Pure-GDScript `O(N²)` bone solver took **~40–49 ms/frame** on CPU | Initializes spring rest poses on the first frame and skips per-frame simulation |
+| `env_patch.gd` / `env_ambient.gd` | **23 active lights** across all 3 rooms at once and **6 shadow maps** | Disables extra shadows on `TLabLights` and culls lights outside the camera's current room |
+| `main_patch.gd` / `ending_dawn.gd` | Additional `OmniLight3D` / `DirectionalLight3D` shadow casters | Disables `shadow_enabled` to avoid expensive per-frame cubemap/shadow passes |
+| `uma_rig.gd` / `cafe_kick.gd` | `uma_outline.gdshader` (`next_pass`) doubled character vertex/draw-call cost | Skips the second inverted-hull outline pass |
+| `grade.gd` | Replaced `posterization`, preventing `NxCompat.gd` from merging filters | Keeps environment saturation and lets `NxCompat.gd` merge `BackBufferCopy` passes |
+| `catalyst_swirl.gdshader` | `pow()` with a possibly negative base returned `NaN` on Switch (`uam`/`deko3d`) | Replaces `pow(x, 2.0)` with `x * x` |
+| `tachyon_lab/loader.gd` | Looked for a loose `tachyon_lab.pck` next to the executable | Loads mod assets directly from the merged main `.pck` |
+| `menu_patch.gd` | — | Appends `mod switch port v1.1 basti128` next to the mod version in the main menu |
 
 ---
 
-## Carátula personalizada para CardsNX
+## Requirements & Setup
 
-<table>
-  <tr>
-    <td width="240" align="center">
-      <img src="assets/buckshot_tachyon_card.jpg" alt="Tarjeta CardsNX Buckshot Roulette x Tachyon's Laboratory" width="210" />
-    </td>
-    <td>
-      <h3>Buckshot Roulette × Tachyon's Laboratory</h3>
-      <p>Tarjeta vertical (<code>848×1264</code>, formato 2:3) incluida en <a href="assets/buckshot_tachyon_card.jpg"><code>assets/buckshot_tachyon_card.jpg</code></a>.</p>
-      <p><strong>Instalación en CardsNX:</strong><br/>
-      Copia el archivo a la siguiente ruta de tu microSD y selecciónalo como carátula del título:</p>
-      <pre><code>sdmc:/config/CardsNX/my-pictures/buckshot_tachyon_card.jpg</code></pre>
-    </td>
-  </tr>
-</table>
+### Requirements
+- Nintendo Switch running CFW (**Atmosphère**).
+- A legitimate Steam copy of **Buckshot Roulette** ([Steam](https://store.steampowered.com/app/2835570/Buckshot_Roulette/), PC version `2.2.x`).
+- The **Tachyon's Laboratory** mod downloaded from [Nexus Mods](https://www.nexusmods.com/buckshotroulette/mods/6) and extracted.
+- The `buckshot_roulette.nro` binary from [buckshot-roulette-nx Releases](https://github.com/HolyJoey/buckshot-roulette-nx/releases/latest) (or generated via its [web builder](https://holyjoey.github.io/buckshot-roulette-nx/)).
+- **Python 3** (and `Pillow` if using `--icon-nro`).
 
----
-
-## Requisitos e Instalación
-
-### Requisitos
-- Nintendo Switch con CFW (**Atmosphère**).
-- Copia original de **Buckshot Roulette** en [Steam](https://store.steampowered.com/app/2835570/Buckshot_Roulette/) (versión PC `2.2.x`).
-- Mod **Tachyon's Laboratory** descargado desde [Nexus Mods](https://www.nexusmods.com/buckshotroulette/mods/6).
-- Binario `buckshot_roulette.nro` desde los [Releases de buckshot-roulette-nx](https://github.com/HolyJoey/buckshot-roulette-nx/releases/latest) (o del [builder web](https://holyjoey.github.io/buckshot-roulette-nx/)).
-- **Python 3** (y `Pillow` si usas `--icon-nro`).
-
-### Construir el `.pck`
+### Building the `.pck`
 
 ```powershell
 python tools/make_switch_pck.py `
   "C:\Program Files (x86)\Steam\steamapps\common\Buckshot Roulette\Buckshot Roulette_windows\Buckshot Roulette.exe" `
   "out/buckshot_roulette.pck" `
-  --mod-dir "RUTA_AL_MOD\Buckshot Roulette_windows" `
-  --icon-nro "RUTA_A_TU\buckshot_roulette.nro"
+  --mod-dir "PATH_TO_MOD\Buckshot Roulette_windows" `
+  --icon-nro "PATH_TO_YOUR\buckshot_roulette.nro"
 ```
 
-### Copiar a la Switch
-1. Copia `buckshot_roulette.nro` y `out/buckshot_roulette.pck` dentro de `sdmc:/switch/buckshot_roulette/`.
-2. *(Opcional)* Copia `assets/buckshot_tachyon_card.jpg` a `sdmc:/config/CardsNX/my-pictures/`.
-3. Abre el **Homebrew Menu manteniendo `R` sobre cualquier juego** (no en modo Applet) e inicia **Buckshot Roulette**.
+### Installing on Switch
+1. Copy `buckshot_roulette.nro` and `out/buckshot_roulette.pck` to `sdmc:/switch/buckshot_roulette/`.
+2. Open the **Homebrew Menu by holding `R` while launching any game** (avoid Applet mode so the game has full RAM access) and launch **Buckshot Roulette**.
 
 > [!TIP]
-> En la primera ejecución mostrará *"Preparing shaders"* durante ~2 minutos. Si quieres ganar aún más margen sin overclock, pulsa **`+` → GRAPHICS** y baja **3D render scale** a `70 %`–`80 %` o activa **Dynamic resolution**.
+> The first launch will show *"Preparing shaders"* for ~2 minutes. For extra headroom without overclocking, press **`+` → GRAPHICS** and lower **3D render scale** to `70 %`–`80 %` or enable **Dynamic resolution**.
 
 ---
 
 <details>
-<summary><strong>Estructura del repositorio</strong></summary>
+<summary><strong>Repository Structure</strong></summary>
 
 ```text
 buckshot-roulette-tachyon-nx/
 ├── assets/
-│   ├── banner.jpg                  # Banner del repositorio
-│   └── buckshot_tachyon_card.jpg   # Carátula vertical para CardsNX
+│   └── banner.jpg                  # Repository hero banner
 ├── patch/
-│   ├── nx/                         # Scripts del port Switch (NxMenu, NxCompat, etc.)
-│   └── steam_stub/                 # Stub de Steam y red UDP para Switch
+│   ├── nx/                         # Switch port scripts (NxMenu, NxCompat, etc.)
+│   └── steam_stub/                 # Offline Steam stub & UDP networking for Switch
 ├── tools/
-│   ├── make_switch_pck.py          # Builder modificado con soporte --mod-dir y parches
-│   ├── pcklib.py                   # Lector/escritor de paquetes Godot 4
-│   └── nro_icon.py                 # Inyector de ícono para el .nro
-├── LICENSES/                       # Licencias de terceros (Godot, deko3d, libnx, uam)
-├── LICENSE.md                      # Licencia GPL-3.0-or-later
+│   ├── make_switch_pck.py          # Modified builder with --mod-dir & Switch perf patches
+│   ├── pcklib.py                   # Godot 4 PCK reader/writer
+│   └── nro_icon.py                 # NRO icon injector
+├── LICENSES/                       # Third-party licenses (Godot, deko3d, libnx, uam)
+├── LICENSE.md                      # GPL-3.0-or-later license
 └── README.md
 ```
 
@@ -124,9 +103,17 @@ buckshot-roulette-tachyon-nx/
 
 ---
 
-## Créditos y Licencias
+## Special Thanks & Acknowledgements
 
-- **Buckshot Roulette:** © [Mike Klubnika](https://store.steampowered.com/app/2835570/Buckshot_Roulette/)
-- **Port a Nintendo Switch (`buckshot-roulette-nx`):** [HolyJoey](https://github.com/HolyJoey/buckshot-roulette-nx) — Licenciado bajo **GPL-3.0-or-later** ([LICENSE.md](LICENSE.md) · [LICENSES/](LICENSES/)).
-- **Mod *Tachyon's Laboratory*:** [PetracoreProxy en Nexus Mods](https://www.nexusmods.com/buckshotroulette/mods/6)
-- **Soporte `--mod-dir`, parches de rendimiento en Switch y arte CardsNX:** `basti128`
+This project only exists thanks to the incredible work of the original creators:
+
+- **[HolyJoey](https://github.com/HolyJoey)** — For creating **[buckshot-roulette-nx](https://github.com/HolyJoey/buckshot-roulette-nx)** and its custom `deko3d` Godot 4.1.1 Switch renderer, making it possible to run *Buckshot Roulette* natively on the Nintendo Switch.
+- **[PetracoreProxy](https://www.nexusmods.com/buckshotroulette/mods/6)** — For creating **[Tachyon's Laboratory](https://www.nexusmods.com/buckshotroulette/mods/6)**, an amazingly detailed *Uma Musume* total-conversion mod with custom models, animations, props, and Japanese voice acting.
+- **[Mike Klubnika](https://store.steampowered.com/app/2835570/Buckshot_Roulette/)** — For creating **Buckshot Roulette**.
+
+---
+
+## License & Maintainer
+
+- **Upstream Switch port (`buckshot-roulette-nx`):** Licensed under **GPL-3.0-or-later** ([LICENSE.md](LICENSE.md) · [LICENSES/](LICENSES/)).
+- **`--mod-dir` integration & Switch performance patches:** `basti128`
